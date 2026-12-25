@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Trend Keyword Finder</title>
+<style>
+:root{--bg:#f4f6fa;--card:#fff;--ink:#192338;--muted:#68758a;--line:#e1e6ef;--brand:#5263d5;--green:#07844a;--amber:#946200}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif}
+header{background:#fff;border-bottom:1px solid var(--line)}.wrap{max-width:1150px;margin:auto;padding:18px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px}.logo{font-size:21px;font-weight:850}.logo span{color:var(--brand)}.pill{background:#eef0ff;color:#4655bd;border-radius:99px;padding:6px 10px;font-size:12px}
+main{padding-top:22px;padding-bottom:50px}.hero{background:linear-gradient(120deg,#26366f,#5968dc);color:white;padding:25px;border-radius:18px;margin-bottom:17px}.hero h1{margin:0 0 7px;font-size:27px}.hero p{margin:0;color:#e4e8ff;line-height:1.6}
+.grid{display:grid;grid-template-columns:340px 1fr;gap:16px}.card{background:#fff;border:1px solid var(--line);border-radius:15px;padding:17px;margin-bottom:14px}.card h2{font-size:17px;margin:0 0 12px}.field{width:100%;padding:10px 11px;border:1px solid #d5dce7;border-radius:9px;margin:6px 0 11px;font:inherit}textarea.field{min-height:110px;resize:vertical}label{font-size:13px;font-weight:700}.hint{font-size:12px;color:var(--muted);line-height:1.55}.btn{border:0;border-radius:9px;padding:10px 12px;background:#eef0ff;color:#4050b8;font-weight:750;cursor:pointer}.btn.primary{background:var(--brand);color:#fff}.btn.green{background:#e7f7ee;color:#087744}.btn.dark{background:#263247;color:#fff}.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}.status{padding:10px;border-radius:9px;background:#f2f4f8;color:#5d687a;font-size:13px;margin-top:9px}.status.warn{background:#fff6df;color:#805b00}.status.good{background:#e8f7ef;color:#087642}
+.sources{display:grid;gap:8px}.source{border:1px solid var(--line);padding:11px;border-radius:10px}.source a{color:#4252bd;font-weight:700;text-decoration:none}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}.metric{background:#f6f7fb;padding:11px;border-radius:9px}.metric b{display:block;font-size:20px}.metric small{color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;border-bottom:1px solid var(--line);padding:10px 7px;vertical-align:middle}th{color:var(--muted);font-weight:700}.score{font-weight:850;color:#4050b8}.tag{display:inline-block;padding:4px 7px;border-radius:99px;background:#eef0ff;color:#4352b7;font-size:11px}.tag.good{background:#e8f7ef;color:#087642}.tag.warn{background:#fff5dc;color:#805b00}.small{font-size:11px;color:var(--muted)}
+@media(max-width:850px){.grid{grid-template-columns:1fr}.top{align-items:flex-start;flex-direction:column}.hero h1{font-size:23px}table{font-size:12px}th,td{padding:8px 4px}}
+</style></head>
+<body>
+<header><div class="wrap top"><div class="logo">⚡ AI <span>Trend Keyword Finder</span></div><span class="pill">하루 20개 · 무료 데이터 우선</span></div></header>
+<main class="wrap">
+<section class="hero"><h1>오늘 작성할 가치가 있는 키워드를 찾으세요</h1><p>트렌드 후보를 수집하고, 실제 데이터와 편집자 평가를 구분해 우선순위를 정합니다.<br>키워드를 선택하면 통합 블로그 작성기로 전달할 수 있습니다.</p></section>
+<div class="grid">
+<aside>
+<div class="card"><h2>1. 트렌드 데이터 수집</h2>
+<div class="sources">
+<div class="source"><a href="https://trends.google.com/trending?geo=KR" target="_blank" rel="noopener">Google Trends 급상승 검색어 ↗</a><div class="small">대한민국 · 실시간/일간 트렌드 확인</div></div>
+<div class="source"><a href="https://datalab.naver.com/" target="_blank" rel="noopener">네이버 데이터랩 ↗</a><div class="small">검색어 트렌드 비교 및 기간별 관심도</div></div>
+<div class="source"><a href="https://search.google.com/search-console/" target="_blank" rel="noopener">Search Console ↗</a><div class="small">내 사이트의 실제 노출·클릭 검색어</div></div>
+</div>
+<label style="display:block;margin-top:13px">키워드 후보 붙여넣기 (한 줄에 하나)</label>
+<textarea id="bulk" class="field" placeholder="예: 오늘 날씨&#10;2027 공휴일&#10;연말정산 환급금 조회"></textarea>
+<label>출처</label><select id="source" class="field"><option>Google Trends</option><option>네이버 데이터랩</option><option>Search Console</option><option>직접 조사</option></select>
+<label>트렌드 메모 (선택)</label><input id="trendNote" class="field" placeholder="예: 지난 24시간 급상승 / 계절 이슈">
+<button class="btn primary" style="width:100%" onclick="addCandidates()">후보 키워드 추가</button>
+<div class="status warn">현재 MVP는 공식 트렌드 화면에서 후보를 가져와 붙여넣는 방식입니다. 검색량·상승률을 자동 수집한 것처럼 표시하지 않습니다.</div>
+</div>
+<div class="card"><h2>2. 분석 및 추천 설정</h2>
+<label>발행 플랫폼</label><select id="platform" class="field"><option value="both">티스토리 + 네이버</option><option value="tistory">티스토리</option><option value="naver">네이버</option></select>
+<label>추천 개수</label><select id="limit" class="field"><option>20</option><option>10</option><option>30</option></select>
+<label>내 사이트/서비스와 관련성</label><select id="fit" class="field"><option value="general">전 분야 허용</option><option value="utility">생활정보·계산기 우선</option><option value="business">경제·세금·직장생활 우선</option></select>
+<div class="row"><button class="btn" onclick="rank()">우선순위 분석</button><button class="btn" onclick="downloadCSV()">CSV 저장</button></div>
+</div>
+</aside>
+<section>
+<div class="card"><h2>3. 오늘의 키워드 후보</h2>
+<div class="metrics"><div class="metric"><small>수집 후보</small><b id="total">0</b></div><div class="metric"><small>추천 목록</small><b id="recommended">0</b></div><div class="metric"><small>선택 키워드</small><b id="selected">0</b></div></div>
+<div class="row"><button class="btn" onclick="selectTop()">상위 추천 선택</button><button class="btn" onclick="clearAll()">전체 초기화</button></div>
+<div style="overflow-x:auto;margin-top:12px"><table><thead><tr><th>선택</th><th>키워드</th><th>출처</th><th>편집 기회 점수</th><th>메모</th></tr></thead><tbody id="rows"><tr><td colspan="5" class="hint">아직 후보가 없습니다. 왼쪽에서 트렌드 후보를 추가하세요.</td></tr></tbody></table></div>
+<div class="status" id="rankStatus">점수는 검색량이 아닙니다. 후보의 콘텐츠 적합성과 편집 우선순위를 평가하는 내부 점수입니다.</div>
+</div>
+<div class="card"><h2>4. 선택 키워드로 블로그 작성</h2>
+<p class="hint">키워드를 선택하고 아래 버튼을 누르면 Unified Blog Studio로 이동합니다. 선택한 키워드는 자동으로 입력됩니다.</p>
+<div class="row"><button class="btn green" onclick="sendToStudio()">선택 키워드로 글쓰기</button><button class="btn" onclick="copySelected()">선택 키워드 복사</button></div>
+<div class="status" id="sendStatus">플랫폼별 초안은 통합 작성기에서 각각 생성하고 별도로 승인합니다.</div>
+</div>
+<div class="card"><h2>5. 데이터 해석 기준</h2>
+<ul class="hint">
+<li><b>실제 검색량:</b> 제공 도구가 수치로 보여주는 경우에만 기록합니다.</li>
+<li><b>급상승:</b> Google Trends 등 출처의 상승 표시나 기간별 지표로 확인합니다.</li>
+<li><b>편집 기회 점수:</b> 검색 의도, 콘텐츠 제작 가능성, 사이트 적합성 등을 바탕으로 한 내부 추천 점수입니다.</li>
+<li><b>광고수익 잠재력:</b> 실제 RPM·페이지 수익 데이터가 없으면 추정 또는 미확인으로 표시합니다.</li>
+<li><b>일일 20개:</b> 하루 목표 추천 개수이며, 후보가 부족하면 부족한 수만큼만 표시합니다.</li>
+</ul>
+</div>
+</section></div></main>
+<footer>AI Trend Keyword Finder · 무료 데이터 우선 · 검색량과 내부 평가 점수를 혼동하지 않습니다.</footer>
+<script>
+const $=id=>document.getElementById(id);let items=JSON.parse(localStorage.getItem('trend_candidates')||'[]');
+function save(){localStorage.setItem('trend_candidates',JSON.stringify(items));render()}
+function addCandidates(){const lines=$('bulk').value.split(/\n|,/).map(x=>x.trim()).filter(Boolean);if(!lines.length){alert('키워드 후보를 붙여넣으세요.');return}let added=0;for(const k of lines){if(items.some(x=>x.keyword.toLowerCase()===k.toLowerCase()))continue;items.push({id:Date.now()+Math.random(),keyword:k,source:$('source').value,note:$('trendNote').value,actualVolume:null,trendEvidence:'미확인',score:null,selected:false});added++}$('bulk').value='';$('rankStatus').textContent=`${added}개 후보를 추가했습니다. 실제 검색량과 급상승 여부는 원본 출처에서 확인해야 합니다.`;save()}
+function scoreItem(x){let s=50;const k=x.keyword; if(/계산|조회|신청|방법|조건|비교|환급|지원금|수당|퇴직|연말정산|공휴일|날씨|예약/.test(k))s+=17;if(k.length>=4&&k.length<=24)s+=8;if(/실시간|오늘|이번주|2027|2026|최신|급상승/.test(k))s+=8;if($('fit').value==='utility'&&/계산|조회|방법|공휴일|날씨|지원금|수당/.test(k))s+=12;if($('fit').value==='business'&&/세금|연말정산|퇴직|수당|환급|지원금|금리/.test(k))s+=12;if(k.length>35)s-=15;return Math.max(0,Math.min(100,s))}
+function rank(){items.forEach(x=>x.score=scoreItem(x));items.sort((a,b)=>b.score-a.score);$('rankStatus').className='status good';$('rankStatus').textContent='편집 기회 점수를 계산했습니다. 이는 실제 검색량·경쟁도·광고수익 데이터가 아닙니다. 출처의 원본 지표를 함께 확인하세요.';render()}
+function render(){const n=Number($('limit').value);const ranked=items.filter(x=>x.score!==null).slice(0,n);$('total').textContent=items.length;$('recommended').textContent=ranked.length;$('selected').textContent=items.filter(x=>x.selected).length;$('rows').innerHTML=items.length?items.map(x=>`<tr><td><input type="checkbox" ${x.selected?'checked':''} onchange="toggle('${x.id}')"></td><td><b>${esc(x.keyword)}</b></td><td><span class="tag">${esc(x.source)}</span></td><td>${x.score===null?'<span class="small">분석 전</span>':`<span class="score">${x.score}/100</span>`}</td><td class="small">${esc(x.note||x.trendEvidence)}</td></tr>`).join(''):'<tr><td colspan="5" class="hint">아직 후보가 없습니다.</td></tr>'}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function toggle(id){const x=items.find(v=>String(v.id)===String(id));if(x)x.selected=!x.selected;save()}
+function selectTop(){if(!items.some(x=>x.score!==null))rank();items.forEach(x=>x.selected=false);items.filter(x=>x.score!==null).slice(0,Number($('limit').value)).forEach(x=>x.selected=true);save()}
+function clearAll(){if(!confirm('현재 브라우저에 저장된 후보를 모두 삭제할까요?'))return;items=[];save()}
+function selectedItems(){return items.filter(x=>x.selected)}
+function sendToStudio(){const s=selectedItems();if(!s.length){alert('먼저 키워드를 선택하세요.');return}const first=s[0].keyword;localStorage.setItem('ubs_selected_keyword',first);localStorage.setItem('ubs_selected_keywords',JSON.stringify(s.map(x=>x.keyword)));$('sendStatus').textContent=`${s.length}개 키워드를 전달할 준비가 되었습니다. 첫 키워드: ${first}`;window.location.href='index.html?from=trends'}
+function copySelected(){const s=selectedItems().map(x=>x.keyword).join('\n');if(!s){alert('먼저 키워드를 선택하세요.');return}navigator.clipboard.writeText(s).then(()=>alert('선택 키워드를 복사했습니다.')).catch(()=>alert('브라우저 복사 권한을 확인하세요.'))}
+function downloadCSV(){const rows=[['keyword','source','trend_evidence','editorial_score','note'],...items.map(x=>[x.keyword,x.source,x.trendEvidence,x.score??'',x.note||''])];const csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download='trend-keywords.csv';a.click();URL.revokeObjectURL(a.href)}
+render();
+</script></body></html>
